@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Licznik Materiału Operacyjnego - SPZOZ Myszków</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap');
+
+  :root {
+    --font-main: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --bg-body: #0b1120;
+    --bg-card: #131c31;
+    --bg-card-alt: #19243e;
+    --bg-input: #0f172a;
+    --border-color: #263554;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --accent-blue: #38bdf8;
+    --accent-blue-bg: rgba(56, 189, 248, 0.14);
+    --accent-green: #10b981;
+    --accent-green-bg: rgba(16, 185, 129, 0.16);
+    --accent-red: #ef4444;
+    --accent-red-bg: rgba(239, 68, 68, 0.18);
+    --accent-amber: #f59e0b;
+    --accent-amber-bg: rgba(245, 158, 11, 0.16);
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    --radius: 12px;
+  }
+
+  [data-theme="light"] {
+    --bg-body: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-card-alt: #f8fafc;
+    --bg-input: #f1f5f9;
+    --border-color: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --accent-blue: #0284c7;
+    --accent-blue-bg: rgba(2, 132, 199, 0.12);
+    --accent-green: #059669;
+    --accent-green-bg: rgba(5, 150, 105, 0.14);
+    --accent-red: #dc2626;
+    --accent-red-bg: rgba(220, 38, 38, 0.12);
+    --accent-amber: #d97706;
+    --accent-amber-bg: rgba(217, 119, 6, 0.14);
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-main);
+    -webkit-tap-highlight-color: rgba(56, 189, 248, 0.25);
+  }
+
+  html, body {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.45;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  button, input, select {
+    touch-action: manipulation;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="checkbox"] {
+    -webkit-appearance: checkbox;
+    appearance: checkbox;
+    width: 18px;
+    height: 18px;
+  }
+
+  /* HOSPITAL BRAND BAR */
+  .hospital-brand-bar {
+    background: #070d19;
+    border-bottom: 1px solid var(--border-color);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  [data-theme="light"] .hospital-brand-bar {
+    background: #e2e8f0;
+  }
+
+  .hospital-brand-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hospital-cross {
+    background: #0284c7;
+    color: #ffffff;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .hospital-name-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-primary);
+  }
+
+  .hospital-sub-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--accent-blue-bg);
+    color: var(--accent-blue);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+
+  /* STICKY RSI STATUS BAR */
+  .rsi-banner {
+    position: sticky;
+    top: 0;
+    z-index: 950;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid var(--border-color);
+    transition: background 0.25s ease;
+  }
+
+  .rsi-banner.ok {
+    background: linear-gradient(90deg, #064e3b 0%, #059669 100%);
+    color: #ffffff;
+    border-bottom-color: #34d399;
+  }
+
+  .rsi-banner.alert {
+    background: linear-gradient(90deg, #7f1d1d 0%, #dc2626 100%);
+    color: #ffffff;
+    border-bottom-color: #fca5a5;
+  }
+
+  .rsi-status-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 280px;
+  }
+
+  .rsi-badge-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .rsi-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .rsi-subtitle {
+    font-size: 12.5px;
+    opacity: 0.95;
+    font-weight: 600;
+  }
+
+  .rsi-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    position: relative;
+    z-index: 960;
+  }
+
+  .btn {
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(15, 23, 42, 0.45);
+    color: #ffffff;
+    min-height: 42px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .btn:active {
+    opacity: 0.82;
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+
+  .btn-print {
+    background: #10b981;
+    border-color: #a7f3d0;
+    color: #022c22;
+  }
+
+  .btn-danger {
+    background: #b91c1c;
+    border-color: #fca5a5;
+    color: #fff;
+  }
+
+  .btn-confirm-reset {
+    background: #f59e0b;
+    border-color: #fef08a;
+    color: #0f172a;
+    font-weight: 800;
+  }
+
+  .btn-surface {
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+  }
+
+  /* MAIN CONTAINER */
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* TOP CONTROL PANEL */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .panel-title {
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent-blue);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* MODE TABS */
+  .mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mode-tab {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mode-tab.active {
+    background: var(--accent-blue);
+    color: #ffffff;
+    border-color: var(--accent-blue);
+  }
+
+  /* PATIENT & TEAM GRID */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-group label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    letter-spacing: 0.4px;
+  }
+
+  .field-group input, .field-group select {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    min-height: 42px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+    font-weight: 600;
+    outline: none;
+    width: 100%;
+  }
+
+  .field-group input:focus, .field-group select:focus {
+    border-color: var(--accent-blue);
+  }
+
+  /* WHO / AORN STAGES */
+  .stages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .stage-card {
+    background: var(--bg-card-alt);
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 13px;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .stage-card.checked {
+    border-color: var(--accent-green);
+    background: var(--accent-green-bg);
+  }
+
+  .stage-checkbox {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 2px solid var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    flex-shrink: 0;
+    color: transparent;
+  }
+
+  .stage-card.checked .stage-checkbox {
+    background: var(--accent-green);
+    border-color: var(--accent-green);
+    color: #ffffff;
+  }
+
+  .stage-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .stage-time {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  /* QUICK ADD BAR */
+  .quick-add-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .quick-add-bar input, .quick-add-bar select {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    min-height: 42px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .quick-add-bar input[type="text"] {
+    flex: 1 1 220px;
+  }
+
+  .quick-add-bar input[type="number"] {
+    width: 90px;
+  }
+
+  /* CATEGORY CARDS & TABLES */
+  .category-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .category-header {
+    background: var(--bg-card-alt);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .category-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .category-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-blue-bg);
+    color: var(--accent-blue);
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table.count-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 780px;
+  }
+
+  table.count-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-secondary);
+    padding: 10px 12px;
+    background: rgba(15, 23, 42, 0.25);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  table.count-table th.center, table.count-table td.center {
+    text-align: center;
+  }
+
+  table.count-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+    font-size: 14px;
+  }
+
+  table.count-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  table.count-table tr.row-mismatch {
+    background: var(--accent-red-bg);
+  }
+
+  table.count-table tr.row-ok-active {
+    background: rgba(16, 185, 129, 0.06);
+  }
+
+  .item-name {
+    font-weight: 700;
+    color: var(--text-primary);
+    display: block;
+  }
+
+  .item-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 3px;
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+  }
+
+  /* STEPPER CONTROLS - TOUCH FRIENDLY (42px+) */
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .step-btn {
+    min-width: 42px;
+    height: 42px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .step-btn:active {
+    background: var(--accent-blue);
+    color: #fff;
+  }
+
+  .step-btn.plus-pack {
+    width: auto;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent-blue);
+    border-left: 1px solid var(--border-color);
+  }
+
+  .step-val {
+    min-width: 38px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    padding: 0 4px;
+  }
+
+  .total-issued-pill {
+    display: inline-block;
+    min-width: 42px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border-color);
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--accent-blue);
+  }
+
+  .diff-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    min-width: 118px;
+  }
+
+  .diff-pill.neutral {
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+  }
+
+  .diff-pill.ok {
+    background: var(--accent-green-bg);
+    color: var(--accent-green);
+    border: 1px solid var(--accent-green);
+  }
+
+  .diff-pill.missing {
+    background: var(--accent-red);
+    color: #ffffff;
+  }
+
+  .diff-pill.surplus {
+    background: var(--accent-amber-bg);
+    color: var(--accent-amber);
+    border: 1px solid var(--accent-amber);
+  }
+
+  .del-row-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 18px;
+    cursor: pointer;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+  }
+
+  /* TOAST NOTIFICATION */
+  .toast-msg {
+    position: fixed;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #ffffff;
+    border: 1px solid #38bdf8;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 2000;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    display: none;
+    text-align: center;
+    max-width: 92vw;
+  }
+
+  /* MODAL PROTOCOL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 920px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    padding: 12px 16px;
+    background: var(--bg-card-alt);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-header h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .modal-toolbar {
+    padding: 10px 16px;
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-body {
+    padding: 14px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
+  }
+
+  /* A4 PRINT SHEET PREVIEW & PRINT LAYOUT */
+  #print-sheet {
+    background: #ffffff;
+    color: #0f172a;
+    padding: 20px 22px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-family: 'Open Sans', Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .ps-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+
+  .ps-hospital {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #1e293b;
+  }
+
+  .ps-doc-title {
+    font-size: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #0f172a;
+    margin-top: 2px;
+  }
+
+  .ps-meta-right {
+    text-align: right;
+    font-size: 11px;
+    color: #334155;
+    flex-shrink: 0;
+  }
+
+  .ps-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+  }
+
+  .ps-grid td {
+    border: 1px solid #94a3b8;
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+
+  .ps-grid td.lbl {
+    background: #f1f5f9;
+    font-weight: 700;
+    width: 18%;
+    color: #1e293b;
+  }
+
+  .ps-status-box {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    border: 2px solid #0f172a;
+  }
+
+  .ps-status-box.ok {
+    background: #ecfdf5;
+    border-color: #059669;
+    color: #065f46;
+  }
+
+  .ps-status-box.alert {
+    background: #fef2f2;
+    border-color: #dc2626;
+    color: #991b1b;
+  }
+
+  .ps-section-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    background: #e2e8f0;
+    padding: 4px 8px;
+    border: 1px solid #94a3b8;
+    border-bottom: none;
+    color: #0f172a;
+  }
+
+  .ps-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+  }
+
+  .ps-table th, .ps-table td {
+    border: 1px solid #94a3b8;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  .ps-table th {
+    background: #f1f5f9;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #0f172a;
+  }
+
+  .ps-table td.num, .ps-table th.num {
+    text-align: center;
+  }
+
+  .ps-row-alert {
+    background: #fee2e2 !important;
+    font-weight: 700;
+    color: #991b1b;
+  }
+
+  .ps-signatures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 24px;
+    page-break-inside: avoid;
+  }
+
+  .ps-sig-box {
+    border-top: 1px dashed #475569;
+    padding-top: 5px;
+    text-align: center;
+    font-size: 10.5px;
+    color: #334155;
+  }
+
+  .ps-sig-role {
+    font-weight: 700;
+    color: #0f172a;
+    display: block;
+  }
+
+  /* PRINT STYLES - iOS / Android / Desktop compatible */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    html, body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    .hospital-brand-bar,
+    .rsi-banner,
+    .container,
+    .modal-header,
+    .modal-toolbar,
+    .toast-msg,
+    .no-print {
+      display: none !important;
+    }
+
+    .modal-backdrop {
+      position: static !important;
+      display: block !important;
+      background: #ffffff !important;
+      padding: 0 !important;
+      inset: auto !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    .modal-box {
+      position: static !important;
+      box-shadow: none !important;
+      border: none !important;
+      max-width: 100% !important;
+      max-height: none !important;
+      height: auto !important;
+      width: 100% !important;
+      overflow: visible !important;
+    }
+
+    .modal-body {
+      padding: 0 !important;
+      overflow: visible !important;
+      height: auto !important;
+    }
+
+    #print-sheet {
+      border: none !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      width: 100% !important;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .rsi-title { font-size: 13.5px; }
+    .rsi-actions { width: 100%; }
+    .rsi-actions .btn { flex: 1 1 auto; font-size: 12px; padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- HOSPITAL IDENTIFICATION BAR -->
+  <div class="hospital-brand-bar no-print">
+    <div class="hospital-brand-main">
+      <div class="hospital-cross">+</div>
+      <div class="hospital-name-title" id="header-ward-label">BLOK OPERACYJNY - ODDZIAŁ CHIRURGII OGÓLNEJ SPZOZ MYSZKÓW</div>
+    </div>
+    <div class="hospital-sub-badge">Kontrola Śródoperacyjna RSI (WHO / AORN)</div>
+  </div>
+
+  <!-- STICKY RSI SAFETY BANNER -->
+  <header id="rsi-banner" class="rsi-banner ok no-print">
+    <div class="rsi-status-left">
+      <div id="rsi-icon" class="rsi-badge-icon">✓</div>
+      <div>
+        <div id="rsi-title" class="rsi-title">ZGODNOŚĆ 100% - POLE CZYSTE</div>
+        <div id="rsi-subtitle" class="rsi-subtitle">Wszystkie wydane materiały, igły i narzędzia zostały rozliczone.</div>
+      </div>
+    </div>
+    <div class="rsi-actions">
+      <button type="button" class="btn btn-print" id="btn-print-direct">
+        🖨️ Drukuj / PDF
+      </button>
+      <button type="button" class="btn btn-primary" id="btn-open-report">
+        📋 Raport
+      </button>
+      <button type="button" class="btn" id="btn-sound">
+        🔊 Dźwięk: WŁ.
+      </button>
+      <button type="button" class="btn" id="btn-theme">
+        ☀️ Jasny
+      </button>
+      <button type="button" class="btn btn-danger" id="btn-reset-op">
+        ↺ Nowa operacja
+      </button>
+    </div>
+  </header>
+
+  <main class="container no-print">
+
+    <!-- PROCEDURE & TEAM METADATA -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🏥 Dane zabiegu i zespołu operacyjnego</div>
+        <div class="mode-tabs" id="mode-tabs">
+          <button type="button" class="mode-tab active" data-mode="all">Wszystko (Hybryda)</button>
+          <button type="button" class="mode-tab" data-mode="laparotomia">Laparotomia</button>
+          <button type="button" class="mode-tab" data-mode="laparoskopia">Laparoskopia (LSK)</button>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="field-group">
+          <label>Szpital / Oddział / Blok</label>
+          <input type="text" id="meta-ward" value="Blok Operacyjny - Oddział Chirurgii Ogólnej SPZOZ Myszków">
+        </div>
+        <div class="field-group">
+          <label>Pacjent / Nr Księgi Głównej (KG)</label>
+          <input type="text" id="meta-patient" placeholder="np. Jan K. / KG 1234/2026">
+        </div>
+        <div class="field-group">
+          <label>Nazwa zabiegu operacyjnego</label>
+          <input type="text" id="meta-procedure" placeholder="np. Cholecystektomia LSK">
+        </div>
+        <div class="field-group">
+          <label>Data zabiegu</label>
+          <input type="date" id="meta-date">
+        </div>
+        <div class="field-group">
+          <label>Operator (Chirurg)</label>
+          <input type="text" id="meta-surgeon" placeholder="lek. ...">
+        </div>
+        <div class="field-group">
+          <label>Asysta</label>
+          <input type="text" id="meta-assistant" placeholder="lek. ...">
+        </div>
+        <div class="field-group">
+          <label>Instrumentariuszka</label>
+          <input type="text" id="meta-scrub" placeholder="mgr piel. ...">
+        </div>
+        <div class="field-group">
+          <label>Pielęgniarka pomagająca</label>
+          <input type="text" id="meta-circulating" placeholder="piel. ...">
+        </div>
+      </div>
+    </section>
+
+    <!-- WHO / AORN COUNT STAGES -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🛡️ Etapy kontroli bezpieczeństwa (WHO / AORN)</div>
+        <span style="font-size:12px; color:var(--text-secondary); font-weight:600;">Dotknij etap, aby zatwierdzić godzinę przeliczenia</span>
+      </div>
+      <div class="stages-grid" id="stages-grid"></div>
+    </section>
+
+    <!-- QUICK ADD CUSTOM ITEM -->
+    <section class="panel">
+      <div class="panel-header" style="margin-bottom:10px; padding-bottom:8px;">
+        <div class="panel-title">➕ Dodaj własną pozycję podczas operacji</div>
+      </div>
+      <div class="quick-add-bar">
+        <input type="text" id="custom-name" placeholder="Nazwa materiału / narzędzia (np. Gąbka Tachosil, Klipsy)...">
+        <select id="custom-cat">
+          <option value="opatrunkowe">Materiały opatrunkowe</option>
+          <option value="nici">Nici i Igły</option>
+          <option value="narzedzia">Narzędzia i Ostrza</option>
+          <option value="laparoskopia">Laparoskopia i Specjalistyczne</option>
+        </select>
+        <input type="number" id="custom-init" min="0" value="1" inputmode="numeric" title="Stan początkowy">
+        <button type="button" class="btn btn-primary" id="btn-add-custom">+ Dodaj do listy</button>
+      </div>
+    </section>
+
+    <!-- DYNAMIC CATEGORIES CONTAINER -->
+    <div id="categories-container" style="display:flex; flex-direction:column; gap:16px;"></div>
+
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast-msg" class="toast-msg"></div>
+
+  <!-- PROTOCOL / PRINT MODAL -->
+  <div class="modal-backdrop" id="protocol-modal">
+    <div class="modal-box">
+      <div class="modal-header no-print">
+        <h3>📄 Protokół Liczenia Materiału Operacyjnego</h3>
+        <button type="button" class="btn btn-surface" id="btn-close-modal">✕ Zamknij</button>
+      </div>
+      <div class="modal-toolbar no-print">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <label style="font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="filter-nonzero" checked>
+            Tylko użyte / niezerowe pozycje
+          </label>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-print" id="btn-modal-print">🖨️ Drukuj / Zapisz PDF</button>
+          <button type="button" class="btn btn-primary" id="btn-copy-text">📋 Kopiuj tekst</button>
+          <button type="button" class="btn btn-surface" id="btn-dl-txt">💾 .txt</button>
+          <button type="button" class="btn btn-surface" id="btn-dl-html">🌐 .html</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="print-sheet"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'licznik_rsi_spzoz_myszkow_mobile_v5';
+  const DEFAULT_WARD = 'Blok Operacyjny - Oddział Chirurgii Ogólnej SPZOZ Myszków';
+
+  const DEFAULT_ITEMS = [
+    { id: 'gaziki_rtg', cat: 'opatrunkowe', name: 'Gaziki z nitką RTG (10x10 cm)', mode: 'all', pack: 5, init: 10, added: 0, removed: 0 },
+    { id: 'serwety_rtg', cat: 'opatrunkowe', name: 'Serwety brzuszne z nitką RTG i tasiemką', mode: 'laparotomia', pack: 5, init: 5, added: 0, removed: 0 },
+    { id: 'tupfery_rtg', cat: 'opatrunkowe', name: 'Tupfery / Orzeszki z nitką RTG', mode: 'all', pack: 5, init: 5, added: 0, removed: 0 },
+    { id: 'longety_rtg', cat: 'opatrunkowe', name: 'Longety / Setony z nitką RTG', mode: 'laparotomia', pack: 1, init: 0, added: 0, removed: 0 },
+    { id: 'gazy_hemo', cat: 'opatrunkowe', name: 'Gąbki hemostatyczne (Surgicel / Spongostan)', mode: 'all', pack: 1, init: 0, added: 0, removed: 0 },
+
+    { id: 'igly_atraum', cat: 'nici', name: 'Nici z igłą atraumatyczną (saszetki / igły)', mode: 'all', pack: 1, init: 4, added: 0, removed: 0 },
+    { id: 'igly_klujace', cat: 'nici', name: 'Igły chirurgiczne luzem (kłujące / tnące)', mode: 'laparotomia', pack: 1, init: 0, added: 0, removed: 0 },
+    { id: 'podwiazki', cat: 'nici', name: 'Podwiązki na szpulkach / saszetkach (bez igły)', mode: 'laparotomia', pack: 1, init: 0, added: 0, removed: 0 },
+    { id: 'szwy_lsk', cat: 'nici', name: 'Szwy wewnątrzotrzewnowe LSK (V-Loc / PDS / Vicryl)', mode: 'laparoskopia', pack: 1, init: 0, added: 0, removed: 0 },
+
+    { id: 'ostrza', cat: 'narzedzia', name: 'Ostrza skalpela (nr 10, 11, 15, 20, 23)', mode: 'all', pack: 1, init: 2, added: 0, removed: 0 },
+    { id: 'peany', cat: 'narzedzia', name: 'Kleszczyki hemostatyczne (Pean / Kocher / Mosquito)', mode: 'laparotomia', pack: 2, init: 8, added: 0, removed: 0 },
+    { id: 'pensety', cat: 'narzedzia', name: 'Pęsety chirurgiczne i anatomiczne', mode: 'all', pack: 1, init: 4, added: 0, removed: 0 },
+    { id: 'nozyczki', cat: 'narzedzia', name: 'Nożyczki preparacyjne (Metzenbaum / Mayo)', mode: 'all', pack: 1, init: 2, added: 0, removed: 0 },
+    { id: 'imadla', cat: 'narzedzia', name: 'Imadła chirurgiczne (Hegar / Mathieu)', mode: 'all', pack: 1, init: 2, added: 0, removed: 0 },
+    { id: 'haki', cat: 'narzedzia', name: 'Haki brzuszne (Langenbeck / Fritsch / Mikulicz / Doyen)', mode: 'laparotomia', pack: 1, init: 4, added: 0, removed: 0 },
+    { id: 'ssak_konc', cat: 'narzedzia', name: 'Końcówki ssaka (Yankauer / Poole) - z nakładką', mode: 'laparotomia', pack: 1, init: 1, added: 0, removed: 0 },
+    { id: 'gumki_lejce', cat: 'narzedzia', name: 'Lejce naczyniowe (Vessel Loops) / Gumki', mode: 'all', pack: 2, init: 0, added: 0, removed: 0 },
+
+    { id: 'trokary_10', cat: 'laparoskopia', name: 'Trokary 10/12 mm (kanyla + mandryn + uszczelka)', mode: 'laparoskopia', pack: 1, init: 2, added: 0, removed: 0 },
+    { id: 'trokary_5', cat: 'laparoskopia', name: 'Trokary 5 mm (kanyla + mandryn + uszczelka)', mode: 'laparoskopia', pack: 1, init: 2, added: 0, removed: 0 },
+    { id: 'igla_veressa', cat: 'laparoskopia', name: 'Igła Veressa / Trokar optyczny Hassona', mode: 'laparoskopia', pack: 1, init: 1, added: 0, removed: 0 },
+    { id: 'endobag', cat: 'laparoskopia', name: 'Endobag (worek ewakuacyjny z prowadnicą)', mode: 'laparoskopia', pack: 1, init: 1, added: 0, removed: 0 },
+    { id: 'narzedzia_lsk', cat: 'laparoskopia', name: 'Narzędzia LSK 5 mm (grasper, dissector, nożyczki, hak)', mode: 'laparoskopia', pack: 1, init: 4, added: 0, removed: 0 },
+    { id: 'klipsownica_lsk', cat: 'laparoskopia', name: 'Klipsownica LSK / Magazynki klipsów (tytan / polimer)', mode: 'laparoskopia', pack: 1, init: 1, added: 0, removed: 0 },
+    { id: 'stapler_ladunki', cat: 'laparoskopia', name: 'Stapler liniowy / okrężny + zużyte ładunki (kartridże)', mode: 'all', pack: 1, init: 0, added: 0, removed: 0 },
+    { id: 'nozyce_ultradz', cat: 'laparoskopia', name: 'Narzędzie wysokoenergetyczne (Harmonic / LigaSure)', mode: 'laparoskopia', pack: 1, init: 1, added: 0, removed: 0 }
+  ];
+
+  const DEFAULT_STAGES = [
+    { id: 'st_pre', name: '1. Przed nacięciem skóry (Stan wyjściowy)', checked: false, time: '' },
+    { id: 'st_peritoneum', name: '2. Przed zamknięciem jamy otrzewnej / powięzi', checked: false, time: '' },
+    { id: 'st_skin', name: '3. Przed zamknięciem skóry (Końcowe)', checked: false, time: '' },
+    { id: 'st_lsk', name: '4. Kontrola laparoskopowa (uszczelki, igły, endobag)', checked: false, time: '' }
+  ];
+
+  const CATEGORIES = [
+    { id: 'opatrunkowe', title: '1. Materiały opatrunkowe (z nitką RTG)', icon: '🩹' },
+    { id: 'nici', title: '2. Nici chirurgiczne i Igły', icon: '🪡' },
+    { id: 'narzedzia', title: '3. Narzędzia chirurgiczne i Ostrza', icon: '✂️' },
+    { id: 'laparoskopia', title: '4. Laparoskopia i Sprzęt specjalistyczny', icon: '🔬' }
+  ];
+
+  let state = {
+    theme: 'dark',
+    sound: true,
+    mode: 'all',
+    meta: {
+      ward: DEFAULT_WARD,
+      patient: '',
+      procedure: '',
+      date: new Date().toISOString().split('T')[0],
+      surgeon: '',
+      assistant: '',
+      scrub: '',
+      circulating: ''
+    },
+    stages: JSON.parse(JSON.stringify(DEFAULT_STAGES)),
+    items: JSON.parse(JSON.stringify(DEFAULT_ITEMS))
+  };
+
+  let resetArmed = false;
+  let resetArmTimer = null;
+  let audioCtx = null;
+
+  function showToast(msg) {
+    const el = document.getElementById('toast-msg');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => {
+      el.style.display = 'none';
+    }, 3200);
+  }
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = { ...state, ...parsed };
+      }
+    } catch (e) {}
+    applyTheme();
+    syncMetaInputs();
+    updateSoundBtn();
+    setMode(state.mode, false);
+    renderStages();
+    renderCategories();
+    evaluateSafety();
+  }
+
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const btn = document.getElementById('btn-theme');
+    btn.textContent = state.theme === 'dark' ? '☀️ Jasny' : '🌙 Ciemny';
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    persistState();
+  }
+
+  function updateSoundBtn() {
+    const btn = document.getElementById('btn-sound');
+    btn.textContent = state.sound ? '🔊 Dźwięk: WŁ.' : '🔇 Dźwięk: WYŁ.';
+  }
+
+  function toggleSound() {
+    state.sound = !state.sound;
+    updateSoundBtn();
+    persistState();
+  }
+
+  function playBeep(freq = 880, duration = 0.12) {
+    if (!state.sound) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function syncMetaInputs() {
+    const wardVal = state.meta.ward || DEFAULT_WARD;
+    document.getElementById('meta-ward').value = wardVal;
+    document.getElementById('header-ward-label').textContent = wardVal.toUpperCase();
+    document.getElementById('meta-patient').value = state.meta.patient || '';
+    document.getElementById('meta-procedure').value = state.meta.procedure || '';
+    document.getElementById('meta-date').value = state.meta.date || new Date().toISOString().split('T')[0];
+    document.getElementById('meta-surgeon').value = state.meta.surgeon || '';
+    document.getElementById('meta-assistant').value = state.meta.assistant || '';
+    document.getElementById('meta-scrub').value = state.meta.scrub || '';
+    document.getElementById('meta-circulating').value = state.meta.circulating || '';
+  }
+
+  function saveMeta() {
+    state.meta.ward = document.getElementById('meta-ward').value;
+    document.getElementById('header-ward-label').textContent = (state.meta.ward || DEFAULT_WARD).toUpperCase();
+    state.meta.patient = document.getElementById('meta-patient').value;
+    state.meta.procedure = document.getElementById('meta-procedure').value;
+    state.meta.date = document.getElementById('meta-date').value;
+    state.meta.surgeon = document.getElementById('meta-surgeon').value;
+    state.meta.assistant = document.getElementById('meta-assistant').value;
+    state.meta.scrub = document.getElementById('meta-scrub').value;
+    state.meta.circulating = document.getElementById('meta-circulating').value;
+    persistState();
+  }
+
+  function setMode(mode, shouldSave = true) {
+    state.mode = mode;
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    if (shouldSave) persistState();
+    renderCategories();
+  }
+
+  function renderStages() {
+    const grid = document.getElementById('stages-grid');
+    grid.innerHTML = state.stages.map((st, idx) => `
+      <div class="stage-card ${st.checked ? 'checked' : ''}" data-stage-idx="${idx}">
+        <div class="stage-checkbox">${st.checked ? '✓' : ''}</div>
+        <div class="stage-info">
+          <span class="stage-name">${st.name}</span>
+          <span class="stage-time">${st.checked ? 'Zatwierdzono o godz. ' + st.time : 'Oczekuje na weryfikację'}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleStage(idx) {
+    const st = state.stages[idx];
+    if (!st) return;
+    st.checked = !st.checked;
+    if (st.checked) {
+      const now = new Date();
+      st.time = now.toTimeString().slice(0, 5);
+      playBeep(980, 0.12);
+    } else {
+      st.time = '';
+    }
+    renderStages();
+    persistState();
+  }
+
+  function adjustCount(id, field, delta) {
+    const item = state.items.find(i => i.id === id);
+    if (!item) return;
+    const nextVal = Math.max(0, (item[field] || 0) + delta);
+    if (nextVal !== item[field]) {
+      item[field] = nextVal;
+      playBeep(delta > 0 ? 740 : 520, 0.08);
+      persistState();
+      renderCategories();
+      evaluateSafety();
+    }
+  }
+
+  function addCustomItem() {
+    const nameInput = document.getElementById('custom-name');
+    const catSelect = document.getElementById('custom-cat');
+    const initInput = document.getElementById('custom-init');
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      showToast('Wpisz nazwę materiału lub narzędzia.');
+      return;
+    }
+    const initVal = Math.max(0, parseInt(initInput.value, 10) || 0);
+    state.items.push({
+      id: 'custom_' + Date.now(),
+      cat: catSelect.value,
+      name: name,
+      mode: 'all',
+      pack: 1,
+      init: initVal,
+      added: 0,
+      removed: 0,
+      custom: true
+    });
+    nameInput.value = '';
+    initInput.value = '1';
+    playBeep(880, 0.12);
+    persistState();
+    renderCategories();
+    evaluateSafety();
+    showToast('Dodano pozycję: ' + name);
+  }
+
+  function removeCustomItem(id) {
+    state.items = state.items.filter(i => i.id !== id);
+    persistState();
+    renderCategories();
+    evaluateSafety();
+  }
+
+  function getModeLabel(m) {
+    if (m === 'laparotomia') return 'Laparotomia';
+    if (m === 'laparoskopia') return 'Laparoskopia';
+    return 'Uniwersalne';
+  }
+
+  function renderCategories() {
+    const container = document.getElementById('categories-container');
+    container.innerHTML = CATEGORIES.map(cat => {
+      const catItems = state.items.filter(item => {
+        if (item.cat !== cat.id) return false;
+        if (state.mode === 'all') return true;
+        return item.mode === 'all' || item.mode === state.mode;
+      });
+
+      if (catItems.length === 0) return '';
+
+      const rowsHtml = catItems.map(item => {
+        const totalIssued = item.init + item.added;
+        const diff = totalIssued - item.removed;
+
+        let rowClass = '';
+        let diffHtml = '';
+
+        if (totalIssued === 0 && item.removed === 0) {
+          diffHtml = `<span class="diff-pill neutral">0 / Brak</span>`;
+        } else if (diff === 0) {
+          rowClass = 'row-ok-active';
+          diffHtml = `<span class="diff-pill ok">✓ ZGODNE (0)</span>`;
+        } else if (diff > 0) {
+          rowClass = 'row-mismatch';
+          diffHtml = `<span class="diff-pill missing">⚠ BRAK: ${diff}</span>`;
+        } else {
+          rowClass = 'row-mismatch';
+          diffHtml = `<span class="diff-pill surplus">⚠ NADMIAR: ${Math.abs(diff)}</span>`;
+        }
+
+        const packBtnInit = item.pack > 1 ? `<button type="button" class="step-btn plus-pack" data-id="${item.id}" data-field="init" data-delta="${item.pack}">+${item.pack}</button>` : '';
+        const packBtnAdd = item.pack > 1 ? `<button type="button" class="step-btn plus-pack" data-id="${item.id}" data-field="added" data-delta="${item.pack}">+${item.pack}</button>` : '';
+        const packBtnRem = item.pack > 1 ? `<button type="button" class="step-btn plus-pack" data-id="${item.id}" data-field="removed" data-delta="${item.pack}">+${item.pack}</button>` : '';
+
+        return `
+          <tr class="${rowClass}">
+            <td>
+              <span class="item-name">${item.name}</span>
+              <span class="item-tag">${getModeLabel(item.mode)}</span>
+            </td>
+            <td class="center">
+              <div class="stepper">
+                <button type="button" class="step-btn" data-id="${item.id}" data-field="init" data-delta="-1">−</button>
+                <span class="step-val">${item.init}</span>
+                <button type="button" class="step-btn" data-id="${item.id}" data-field="init" data-delta="1">+</button>
+                ${packBtnInit}
+              </div>
+            </td>
+            <td class="center">
+              <div class="stepper">
+                <button type="button" class="step-btn" data-id="${item.id}" data-field="added" data-delta="-1">−</button>
+                <span class="step-val">${item.added}</span>
+                <button type="button" class="step-btn" data-id="${item.id}" data-field="added" data-delta="1">+</button>
+                ${packBtnAdd}
+              </div>
+            </td>
+            <td class="center">
+              <span class="total-issued-pill">${totalIssued}</span>
+            </td>
+            <td class="center">
+              <div class="stepper">
+                <button type="button" class="step-btn" data-id="${item.id}" data-field="removed" data-delta="-1">−</button>
+                <span class="step-val">${item.removed}</span>
+                <button type="button" class="step-btn" data-id="${item.id}" data-field="removed" data-delta="1">+</button>
+                ${packBtnRem}
+              </div>
+            </td>
+            <td class="center">${diffHtml}</td>
+            <td class="center">
+              ${item.custom ? `<button type="button" class="del-row-btn" data-del-id="${item.id}" title="Usuń pozycję">🗑️</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <section class="category-section">
+          <div class="category-header">
+            <div class="category-title">${cat.icon} ${cat.title}</div>
+            <span class="category-badge">${catItems.length} pozycji</span>
+          </div>
+          <div class="table-wrap">
+            <table class="count-table">
+              <thead>
+                <tr>
+                  <th style="width:32%;">Nazwa materiału / narzędzia</th>
+                  <th class="center">Stan początkowy</th>
+                  <th class="center">Dodano w trakcie</th>
+                  <th class="center">Razem wydano</th>
+                  <th class="center">Zdjęto / Zużyto</th>
+                  <th class="center">Bilans / Status</th>
+                  <th class="center" style="width:44px;"></th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }).join('');
+  }
+
+  function getDiscrepancies() {
+    const list = [];
+    state.items.forEach(item => {
+      const totalIssued = item.init + item.added;
+      const diff = totalIssued - item.removed;
+      if (diff !== 0) {
+        list.push({
+          name: item.name,
+          issued: totalIssued,
+          removed: item.removed,
+          diff: diff
+        });
+      }
+    });
+    return list;
+  }
+
+  function evaluateSafety() {
+    const banner = document.getElementById('rsi-banner');
+    const icon = document.getElementById('rsi-icon');
+    const title = document.getElementById('rsi-title');
+    const subtitle = document.getElementById('rsi-subtitle');
+
+    const issues = getDiscrepancies();
+    if (issues.length === 0) {
+      banner.className = 'rsi-banner ok no-print';
+      icon.textContent = '✓';
+      title.textContent = 'ZGODNOŚĆ 100% - POLE CZYSTE';
+      subtitle.textContent = 'Wszystkie wydane materiały, igły i narzędzia zostały rozliczone.';
+    } else {
+      banner.className = 'rsi-banner alert no-print';
+      icon.textContent = '!';
+      title.textContent = `UWAGA! NIEZGODNOŚĆ (${issues.length} POZ.) - SPRAWDŹ POLE!`;
+      const summary = issues.slice(0, 3).map(i => {
+        return i.diff > 0
+          ? `${i.name}: brakuje ${i.diff}`
+          : `${i.name}: nadmiar ${Math.abs(i.diff)}`;
+      }).join(' | ');
+      subtitle.textContent = summary + (issues.length > 3 ? ` ... (+${issues.length - 3})` : '');
+    }
+  }
+
+  /* TWO-TAP CONFIRMATION FOR iOS & ANDROID WEBVIEW (NO window.confirm() BLOCKING) */
+  function handleResetClick() {
+    const btn = document.getElementById('btn-reset-op');
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.classList.remove('btn-danger');
+      btn.classList.add('btn-confirm-reset');
+      btn.textContent = '⚠️ Kliknij ponownie: WYZERUJ';
+      showToast('Dotknij przycisk jeszcze raz w ciągu 4 sek., aby wyzerować wszystko.');
+      playBeep(600, 0.1);
+      clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(() => {
+        resetArmed = false;
+        btn.classList.remove('btn-confirm-reset');
+        btn.classList.add('btn-danger');
+        btn.textContent = '↺ Nowa operacja';
+      }, 4000);
+      return;
+    }
+
+    clearTimeout(resetArmTimer);
+    resetArmed = false;
+    btn.classList.remove('btn-confirm-reset');
+    btn.classList.add('btn-danger');
+    btn.textContent = '↺ Nowa operacja';
+
+    state.stages = JSON.parse(JSON.stringify(DEFAULT_STAGES));
+    state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS)).map(item => ({
+      ...item,
+      init: 0,
+      added: 0,
+      removed: 0
+    }));
+    state.meta.ward = DEFAULT_WARD;
+    state.meta.patient = '';
+    state.meta.procedure = '';
+    state.meta.date = new Date().toISOString().split('T')[0];
+    state.meta.surgeon = '';
+    state.meta.assistant = '';
+    state.meta.scrub = '';
+    state.meta.circulating = '';
+
+    syncMetaInputs();
+    persistState();
+    renderStages();
+    renderCategories();
+    evaluateSafety();
+    playBeep(440, 0.16);
+    showToast('✓ Wyzerowano wszystkie liczniki i dane zabiegu.');
+  }
+
+  /* PROTOCOL & PRINTING (iOS / ANDROID COMPATIBLE) */
+  function openProtocolModal() {
+    renderPrintSheet();
+    document.getElementById('protocol-modal').classList.add('open');
+  }
+
+  function closeProtocolModal() {
+    document.getElementById('protocol-modal').classList.remove('open');
+  }
+
+  function triggerMobileSafePrint() {
+    renderPrintSheet();
+    document.getElementById('protocol-modal').classList.add('open');
+    // Request animation frame + short delay so iOS Safari / Android Chrome renders DOM before print sheet capture
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (e) {
+          showToast('Użyj przycisku "Udostępnij / Drukuj" w przeglądarce lub zapisz plik .html.');
+        }
+      }, 300);
+    });
+  }
+
+  function renderPrintSheet() {
+    const sheet = document.getElementById('print-sheet');
+    const onlyNonZero = document.getElementById('filter-nonzero').checked;
+    const issues = getDiscrepancies();
+    const nowStr = new Date().toLocaleString('pl-PL');
+
+    const modeMap = {
+      all: 'Wszystko (Hybryda / Konwersja)',
+      laparotomia: 'Laparotomia (Otwarta)',
+      laparoskopia: 'Laparoskopia (LSK)'
+    };
+
+    const stagesRows = state.stages.map(st => `
+      <tr>
+        <td>${st.name}</td>
+        <td class="num"><strong>${st.checked ? 'TAK - ZATWIERDZONO' : 'NIE'}</strong></td>
+        <td class="num">${st.checked ? st.time : '-'}</td>
+      </tr>
+    `).join('');
+
+    let itemsRows = '';
+    CATEGORIES.forEach(cat => {
+      const filtered = state.items.filter(i => {
+        if (i.cat !== cat.id) return false;
+        const total = i.init + i.added;
+        if (onlyNonZero && total === 0 && i.removed === 0) return false;
+        return true;
+      });
+
+      if (filtered.length > 0) {
+        itemsRows += `
+          <tr>
+            <td colspan="6" style="background:#e2e8f0; font-weight:800; color:#0f172a;">${cat.title}</td>
+          </tr>
+        `;
+        filtered.forEach(item => {
+          const total = item.init + item.added;
+          const diff = total - item.removed;
+          const isAlert = diff !== 0;
+          const statusTxt = diff === 0
+            ? 'ZGODNE (0)'
+            : (diff > 0 ? `BRAK: ${diff}` : `NADMIAR: ${Math.abs(diff)}`);
+
+          itemsRows += `
+            <tr class="${isAlert ? 'ps-row-alert' : ''}">
+              <td>${item.name}</td>
+              <td class="num">${item.init}</td>
+              <td class="num">${item.added}</td>
+              <td class="num"><strong>${total}</strong></td>
+              <td class="num">${item.removed}</td>
+              <td class="num"><strong>${statusTxt}</strong></td>
+            </tr>
+          `;
+        });
+      }
+    });
+
+    if (!itemsRows) {
+      itemsRows = `<tr><td colspan="6" style="text-align:center; padding:12px;">Brak pozycji o niezerowym stanie do wyświetlenia.</td></tr>`;
+    }
+
+    sheet.innerHTML = `
+      <div class="ps-header">
+        <div>
+          <div class="ps-hospital">${state.meta.ward || DEFAULT_WARD}</div>
+          <div class="ps-doc-title">Protokół Liczenia Materiału Operacyjnego i Narzędzi</div>
+        </div>
+        <div class="ps-meta-right">
+          <div><strong>Data zabiegu:</strong> ${state.meta.date || '-'}</div>
+          <div><strong>Wydruk:</strong> ${nowStr}</div>
+          <div><strong>Standard:</strong> WHO / AORN (Kontrola RSI)</div>
+        </div>
+      </div>
+
+      <table class="ps-grid">
+        <tr>
+          <td class="lbl">Pacjent / Nr KG:</td>
+          <td>${state.meta.patient || '........................................'}</td>
+          <td class="lbl">Tryb zabiegu:</td>
+          <td>${modeMap[state.mode]}</td>
+        </tr>
+        <tr>
+          <td class="lbl">Nazwa zabiegu:</td>
+          <td colspan="3">${state.meta.procedure || '....................................................................................'}</td>
+        </tr>
+        <tr>
+          <td class="lbl">Operator:</td>
+          <td>${state.meta.surgeon || '........................................'}</td>
+          <td class="lbl">Asysta:</td>
+          <td>${state.meta.assistant || '........................................'}</td>
+        </tr>
+        <tr>
+          <td class="lbl">Instrumentariuszka:</td>
+          <td>${state.meta.scrub || '........................................'}</td>
+          <td class="lbl">Piel. pomagająca:</td>
+          <td>${state.meta.circulating || '........................................'}</td>
+        </tr>
+      </table>
+
+      <div class="ps-status-box ${issues.length === 0 ? 'ok' : 'alert'}">
+        ${issues.length === 0
+          ? 'WYNIK KOŃCOWY KONTROLI RSI: ZGODNOŚĆ 100% - POLE OPERACYJNE CZYSTE (0 ROZBIEŻNOŚCI)'
+          : `WYNIK KOŃCOWY KONTROLI RSI: UWAGA! NIEZGODNOŚĆ (${issues.length} POZ.) - WYMAGANA WERYFIKACJA / RTG ŚRÓDOPERACYJNE`}
+      </div>
+
+      <div class="ps-section-title">Etapy weryfikacji okołooperacyjnej (WHO / AORN)</div>
+      <table class="ps-table">
+        <thead>
+          <tr>
+            <th>Etap kontroli</th>
+            <th class="num" style="width:26%;">Status zatwierdzenia</th>
+            <th class="num" style="width:16%;">Godzina</th>
+          </tr>
+        </thead>
+        <tbody>${stagesRows}</tbody>
+      </table>
+
+      <div class="ps-section-title">Szczegółowe rozliczenie materiałów, igieł, narzędzi i sprzętu LSK</div>
+      <table class="ps-table">
+        <thead>
+          <tr>
+            <th>Nazwa materiału / narzędzia</th>
+            <th class="num" style="width:10%;">Początek</th>
+            <th class="num" style="width:10%;">Dodano</th>
+            <th class="num" style="width:11%;">Wydano</th>
+            <th class="num" style="width:11%;">Zdjęto</th>
+            <th class="num" style="width:16%;">Bilans</th>
+          </tr>
+        </thead>
+        <tbody>${itemsRows}</tbody>
+      </table>
+
+      <div class="ps-signatures">
+        <div class="ps-sig-box">
+          <span class="ps-sig-role">Instrumentariuszka</span>
+          (pieczątka i podpis)
+        </div>
+        <div class="ps-sig-box">
+          <span class="ps-sig-role">Pielęgniarka pomagająca</span>
+          (pieczątka i podpis)
+        </div>
+        <div class="ps-sig-box">
+          <span class="ps-sig-role">Operator (Chirurg)</span>
+          (pieczątka i podpis)
+        </div>
+      </div>
+    `;
+  }
+
+  function buildPlainProtocolText() {
+    const issues = getDiscrepancies();
+    const lines = [
+      'PROTOKÓŁ LICZENIA MATERIAŁU OPERACYJNEGO I NARZĘDZI (WHO / AORN)',
+      `Jednostka: ${state.meta.ward || DEFAULT_WARD}`,
+      `Data zabiegu: ${state.meta.date || '-'} | Pacjent / KG: ${state.meta.patient || '-'}`,
+      `Zabieg: ${state.meta.procedure || '-'}`,
+      `Operator: ${state.meta.surgeon || '-'} | Asysta: ${state.meta.assistant || '-'}`,
+      `Instrumentariuszka: ${state.meta.scrub || '-'} | Piel. pomagająca: ${state.meta.circulating || '-'}`,
+      '--------------------------------------------------------------------',
+      issues.length === 0
+        ? 'STATUS RSI: ZGODNOŚĆ 100% - POLE CZYSTE'
+        : `STATUS RSI: UWAGA! NIEZGODNOŚĆ (${issues.length} POZ.)`,
+      '--------------------------------------------------------------------',
+      'ETAPY KONTROLI:'
+    ];
+    state.stages.forEach(st => {
+      lines.push(`- ${st.name}: ${st.checked ? 'ZATWIERDZONO (' + st.time + ')' : 'NIEZATWIERDZONO'}`);
+    });
+    lines.push('--------------------------------------------------------------------');
+    lines.push('ROZLICZENIE MATERIAŁU:');
+    state.items.forEach(i => {
+      const total = i.init + i.added;
+      if (total > 0 || i.removed > 0) {
+        const diff = total - i.removed;
+        const st = diff === 0 ? 'ZGODNE' : (diff > 0 ? `BRAK ${diff}` : `NADMIAR ${Math.abs(diff)}`);
+        lines.push(`* ${i.name}: Pocz=${i.init}, Dod=${i.added}, Wyd=${total}, Zdj=${i.removed} -> [${st}]`);
+      }
+    });
+    return lines.join('\n');
+  }
+
+  function copyProtocolText() {
+    const txt = buildPlainProtocolText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => {
+        showToast('✓ Skopiowano protokół do schowka.');
+      }).catch(() => fallbackCopy(txt));
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('✓ Skopiowano protokół do schowka.');
+    } catch (e) {
+      showToast('Nie udało się skopiować automatycznie.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function downloadTxtFile() {
+    const txt = buildPlainProtocolText();
+    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Protokol_RSI_SPZOZ_Myszkow_${state.meta.date || 'operacja'}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadHtmlProtocol() {
+    const sheetHtml = document.getElementById('print-sheet').innerHTML;
+    const fullDoc = `<!DOCTYPE html><html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Protokół RSI - SPZOZ Myszków</title>
+    <style>body{font-family:'Open Sans',Arial,sans-serif;padding:24px;color:#0f172a;font-size:12px}
+    .ps-header{display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px}
+    .ps-hospital{font-size:12px;font-weight:800;text-transform:uppercase;color:#1e293b}
+    .ps-doc-title{font-size:16px;font-weight:800;text-transform:uppercase}
+    .ps-grid,.ps-table{width:100%;border-collapse:collapse;margin-bottom:12px}
+    .ps-grid td,.ps-table th,.ps-table td{border:1px solid #94a3b8;padding:5px 8px}
+    .ps-grid td.lbl,.ps-table th{background:#f1f5f9;font-weight:700}
+    .num{text-align:center}
+    .ps-status-box{padding:8px 12px;border:2px solid #059669;background:#ecfdf5;font-weight:800;margin-bottom:12px}
+    .ps-status-box.alert{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+    .ps-section-title{font-weight:800;background:#e2e8f0;padding:4px 8px;border:1px solid #94a3b8;border-bottom:none}
+    .ps-row-alert{background:#fee2e2;font-weight:700;color:#991b1b}
+    .ps-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+    .ps-sig-box{border-top:1px dashed #475569;padding-top:5px;text-align:center;font-size:11px}
+    .ps-sig-role{font-weight:700;display:block}</style></head><body>${sheetHtml}</body></html>`;
+    const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Protokol_RSI_SPZOZ_Myszkow_${state.meta.date || 'operacja'}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* EVENT BINDINGS - ROBUST FOR iOS SAFARI & ANDROID CHROME / WEBVIEW */
+  function bindEvents() {
+    document.getElementById('btn-print-direct').addEventListener('click', triggerMobileSafePrint);
+    document.getElementById('btn-open-report').addEventListener('click', openProtocolModal);
+    document.getElementById('btn-sound').addEventListener('click', toggleSound);
+    document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+    document.getElementById('btn-reset-op').addEventListener('click', handleResetClick);
+    document.getElementById('btn-add-custom').addEventListener('click', addCustomItem);
+    document.getElementById('btn-close-modal').addEventListener('click', closeProtocolModal);
+    document.getElementById('btn-modal-print').addEventListener('click', triggerMobileSafePrint);
+    document.getElementById('btn-copy-text').addEventListener('click', copyProtocolText);
+    document.getElementById('btn-dl-txt').addEventListener('click', downloadTxtFile);
+    document.getElementById('btn-dl-html').addEventListener('click', downloadHtmlProtocol);
+    document.getElementById('filter-nonzero').addEventListener('change', renderPrintSheet);
+
+    ['meta-ward', 'meta-patient', 'meta-procedure', 'meta-date', 'meta-surgeon', 'meta-assistant', 'meta-scrub', 'meta-circulating'].forEach(id => {
+      document.getElementById(id).addEventListener('input', saveMeta);
+    });
+
+    document.getElementById('mode-tabs').addEventListener('click', e => {
+      const tab = e.target.closest('.mode-tab');
+      if (tab && tab.dataset.mode) setMode(tab.dataset.mode);
+    });
+
+    document.getElementById('stages-grid').addEventListener('click', e => {
+      const card = e.target.closest('.stage-card');
+      if (card && card.dataset.stageIdx !== undefined) {
+        toggleStage(parseInt(card.dataset.stageIdx, 10));
+      }
+    });
+
+    document.getElementById('categories-container').addEventListener('click', e => {
+      const stepBtn = e.target.closest('.step-btn');
+      if (stepBtn) {
+        adjustCount(stepBtn.dataset.id, stepBtn.dataset.field, parseInt(stepBtn.dataset.delta, 10));
+        return;
+      }
+      const delBtn = e.target.closest('.del-row-btn');
+      if (delBtn) {
+        removeCustomItem(delBtn.dataset.delId);
+      }
+    });
+
+    document.getElementById('protocol-modal').addEventListener('click', e => {
+      if (e.target.id === 'protocol-modal') closeProtocolModal();
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    bindEvents();
+    loadState();
+  });
+</script>
+</body>
+</html>
